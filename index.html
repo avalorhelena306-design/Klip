@@ -1,223 +1,373 @@
+```html
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d0f14" />
-  <title>Klip — Kinshasa</title>
-  <link id="manifestLink" rel="manifest" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090611" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Klip — Créateurs, Studios &amp; Promos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#090611',
+            surface: '#130e22',
+            surface2: '#1d1633',
+            violetKlip: '#7c3aed',
+            pinkKlip: '#ec4899',
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root { --bg:#0d0f14; --card:#161a24; --txt:#f3f5f8; --muted:#9aa3b2; --accent:#22c55e; --gold:#f59e0b; --danger:#ef4444; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--txt); padding:16px 14px 90px; max-width:520px; margin:0 auto; }
-    header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
-    h1 { font-size:1.35rem; letter-spacing:.3px; }
-    select, input, textarea, button { border-radius:10px; border:1px solid #2b3242; background:var(--card); color:var(--txt); padding:10px 12px; font-size:.95rem; }
-    button { background:var(--accent); color:#07130b; font-weight:700; border:none; cursor:pointer; }
-    button.secondary { background:#232938; color:var(--txt); font-weight:600; }
-    button.danger { background:var(--danger); color:#fff; font-weight:600; }
-    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
-    .card { background:var(--card); border:1px solid #232938; border-radius:14px; padding:14px; margin-bottom:12px; }
-    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    .badge-founder { background:rgba(245,158,11,.18); color:var(--gold); border:1px solid var(--gold); padding:2px 8px; border-radius:999px; font-size:.75rem; font-weight:700; }
-    .badge-spon { background:rgba(34,197,94,.18); color:var(--accent); border:1px solid var(--accent); padding:2px 8px; border-radius:999px; font-size:.75rem; font-weight:700; }
-    .muted { color:var(--muted); font-size:.85rem; }
-    .stack { display:flex; flex-direction:column; gap:10px; }
-    .hidden { display:none; }
+    :root {
+      --bg: #090611;
+      --surface: #130e22;
+      --surface-2: #1d1633;
+      --text: #f8fafc;
+      --border: rgba(124, 58, 237, 0.28);
+      --grad: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Flux vertical plein écran avec aimantation (snap) */
+    .feed-snap {
+      height: calc(100dvh - 128px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+    .feed-snap::-webkit-scrollbar { display: none; }
+
+    .clip-slide {
+      position: relative;
+      height: 100%;
+      min-height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      overflow: hidden;
+      background: #06040c;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .clip-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .clip-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(9,6,17,0.68) 0%, rgba(9,6,17,0.06) 32%, rgba(9,6,17,0.20) 58%, rgba(9,6,17,0.94) 100%);
+      pointer-events: none;
+    }
+
+    /* Filtres visuels temps réel */
+    .filter-none { filter: none; }
+    .filter-violet { filter: hue-rotate(255deg) saturate(1.35) contrast(1.06); }
+    .filter-neon { filter: contrast(1.22) saturate(1.5) brightness(1.05); }
+    .filter-noir { filter: grayscale(1) contrast(1.25); }
+    .filter-warm { filter: sepia(0.28) saturate(1.32) contrast(1.05); }
+
+    .grad-btn {
+      background: var(--grad);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+    }
+    .grad-btn:active { transform: scale(0.97); }
+
+    .glass-pill {
+      background: rgba(19, 14, 34, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
   </style>
 </head>
-<body>
-  <header>
-    <div>
-      <h1>Klip</h1>
-      <div class="muted" id="sub">Kinshasa • PWA</div>
+<body class="bg-obsidian text-slate-50 flex flex-col h-dvh select-none">
+
+  <!-- En-tête supérieur -->
+  <header class="sticky top-0 z-30 flex items-center justify-between px-3.5 py-2.5 bg-obsidian/90 backdrop-blur-md border-b border-violetKlip/25">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-white shadow-lg" style="background:var(--grad)">
+        K
+      </div>
+      <div class="leading-tight">
+        <div class="flex items-center gap-1.5">
+          <span class="font-extrabold text-base tracking-tight">Klip</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-violetKlip/25 text-violet-200 border border-violetKlip/40">PWA</span>
+        </div>
+        <div id="headerSubtitle" class="text-[11px] text-slate-400 truncate">Créateurs • Studios • Promos</div>
+      </div>
     </div>
-    <div class="row">
-      <button class="secondary hidden" id="installBtn" onclick="installPWA()">Installer</button>
-      <select id="lang" aria-label="Langue">
-        <option value="fr">FR</option>
-        <option value="en">EN</option>
-        <option value="es">ES</option>
-      </select>
+
+    <div class="flex items-center gap-1.5">
+      <button id="btnAudioToggle" type="button" class="glass-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold text-violet-200 flex items-center gap-1" aria-label="Activer ou couper le son">
+        <span id="audioIcon">🔇</span>
+        <span id="audioLabel" class="hidden sm:inline">Muet</span>
+      </button>
+      <div class="flex items-center bg-surface rounded-xl p-0.5 border border-white/10 text-[11px] font-bold" title="Support trilingue FR / EN / ES">
+        <button type="button" data-lang="fr" class="lang-btn px-2 py-1 rounded-lg bg-violetKlip text-white">FR</button>
+        <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-slate-300">EN</button>
+        <button type="button" data-lang="es" class="lang-btn px-2 py-1 rounded-lg text-slate-300">ES</button>
+      </div>
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="secondary" id="tabFeed" onclick="showTab('feed')">Feed</button>
-    <button class="secondary" id="tabChat" onclick="showTab('chat')">DM</button>
-    <button class="secondary" id="tabPost" onclick="showTab('post')">+ Klip</button>
-  </div>
+  <!-- Zone principale -->
+  <main class="relative flex-1 overflow-hidden px-3 pt-2 pb-1">
 
-  <section id="viewFeed"></section>
+    <!-- ONGLET 1 : FLUX -->
+    <section id="tab-home" class="h-full flex flex-col">
+      <div id="feedSnap" class="feed-snap space-y-3 pr-0.5"></div>
+    </section>
 
-  <section id="viewChat" class="hidden">
-    <div class="card stack">
-      <div id="chatList" class="stack"></div>
-      <input id="chatInput" placeholder="Message..." />
-      <button id="sendChatBtn" onclick="sendMsg()">Envoyer</button>
-    </div>
-  </section>
+    <!-- ONGLET 2 : RECHERCHE -->
+    <section id="tab-search" class="hidden h-full overflow-y-auto no-scrollbar pb-24 space-y-3">
+      <div class="bg-surface rounded-2xl p-3.5 border border-violetKlip/25 space-y-3">
+        <label id="lblSearch" for="searchInput" class="block text-xs font-semibold text-slate-300">Rechercher créateurs, tags ou clips</label>
+        <input id="searchInput" type="search" placeholder="@klip_026, studio, promo, beat..." class="w-full rounded-xl bg-surface2 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violetKlip" />
+        <div id="trendingTags" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div id="searchResults" class="space-y-2.5"></div>
+    </section>
 
-  <section id="viewPost" class="hidden">
-    <div class="card stack">
-      <input id="creatorName" placeholder="Nom créateur / boutique" />
-      <label class="row muted">
-        <input type="checkbox" id="isFounder" checked /> Badge Fondateur
-      </label>
-      <label class="row muted">
-        <input type="checkbox" id="isSponsored" /> Sponsorisé (is_sponsored)
-      </label>
-      <textarea id="klipText" rows="3" placeholder="Titre ou promo..."></textarea>
-      <button id="pubBtn" onclick="addKlip()">Publier</button>
-    </div>
-  </section>
+    <!-- ONGLET 3 : MESSAGES (DM) -->
+    <section id="tab-messages" class="hidden h-full flex flex-col pb-20 gap-2.5">
+      <div class="bg-surface rounded-2xl p-3 border border-violetKlip/25">
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="dmTitle" class="text-sm font-bold">Messages directs</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-pinkKlip/20 text-pink-200 font-semibold">DM</span>
+        </div>
+        <div id="dmThreads" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
 
-  <script>
-    const manifest = {
-      name: "Klip — Kinshasa",
-      short_name: "Klip",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#0d0f14",
-      theme_color: "#0d0f14",
-      icons: []
-    };
-    document.getElementById("manifestLink").href =
-      "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+      <div id="dmChatList" class="flex-1 overflow-y-auto no-scrollbar bg-surface/80 rounded-2xl p-3 border border-white/10 space-y-2"></div>
 
-    let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("installBtn").classList.remove("hidden");
-    });
-    async function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("installBtn").classList.add("hidden");
-    }
+      <form id="dmForm" class="flex gap-2">
+        <input id="dmInput" type="text" required placeholder="Écrire un message..." class="flex-1 rounded-xl bg-surface2 border border-white/10 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violetKlip" />
+        <button id="dmSendBtn" type="submit" class="grad-btn px-4 py-2.5 rounded-xl text-sm font-bold">Envoyer</button>
+      </form>
+    </section>
 
-    if ("serviceWorker" in navigator) {
-      const swCode = `
-        const CACHE = "klip-v1";
-        self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"]))));
-        self.addEventListener("fetch", e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
-      `;
-      const swUrl = URL.createObjectURL(new Blob([swCode], { type: "text/javascript" }));
-      navigator.serviceWorker.register(swUrl).catch(() => {});
-    }
-
-    const I18N = {
-      fr: { sub:"Kinshasa • Créateurs & Promos", feed:"Feed", chat:"DM", post:"+ Klip", founder:"Fondateur", spon:"Sponsorisé", report:"Signaler", reported:"Signalé", send:"Envoyer", pub:"Publier", needText:"Écris un texte avant de publier." },
-      en: { sub:"Kinshasa • Creators & Promos", feed:"Feed", chat:"DM", post:"+ Klip", founder:"Founder", spon:"Sponsored", report:"Report", reported:"Reported", send:"Send", pub:"Publish", needText:"Write something before posting." },
-      es: { sub:"Kinshasa • Creadores y Promos", feed:"Feed", chat:"DM", post:"+ Klip", founder:"Fundador", spon:"Patrocinado", report:"Reportar", reported:"Reportado", send:"Enviar", pub:"Publicar", needText:"Escribe algo antes de publicar." }
-    };
-
-    const STORE = {
-      klips: JSON.parse(localStorage.getItem("klip_items") || "null") || [
-        { id:1, author:"Studio Gombe", founder:true, is_sponsored:true, text:"Pack promo 7 jours en tête du fil — places limitées.", reports:0 },
-        { id:2, author:"Limete Clips", founder:true, is_sponsored:false, text:"Nouvelle vidéo courte dispo sur Klip.", reports:0 }
-      ],
-      msgs: JSON.parse(localStorage.getItem("klip_msgs") || "null") || [
-        { author:"Partenaire Kin", text:"Intéressé par une place sponsorisée." }
-      ]
-    };
-
-    function save() {
-      localStorage.setItem("klip_items", JSON.stringify(STORE.klips));
-      localStorage.setItem("klip_msgs", JSON.stringify(STORE.msgs));
-    }
-
-    function t() { return I18N[document.getElementById("lang").value] || I18N.fr; }
-
-    function applyLang() {
-      const tr = t();
-      document.getElementById("sub").textContent = tr.sub;
-      document.getElementById("tabFeed").textContent = tr.feed;
-      document.getElementById("tabChat").textContent = tr.chat;
-      document.getElementById("tabPost").textContent = tr.post;
-      document.getElementById("sendChatBtn").textContent = tr.send;
-      document.getElementById("pubBtn").textContent = tr.pub;
-      renderFeed();
-      renderChat();
-    }
-
-    function showTab(name) {
-      ["feed","chat","post"].forEach(k => {
-        document.getElementById("view" + k[0].toUpperCase() + k.slice(1)).classList.toggle("hidden", k !== name);
-      });
-    }
-
-    function renderFeed() {
-      const tr = t();
-      const sorted = [...STORE.klips].sort((a,b) => Number(b.is_sponsored) - Number(a.is_sponsored) || b.id - a.id);
-      document.getElementById("viewFeed").innerHTML = sorted.map(k => `
-        <div class="card stack">
-          <div class="row">
-            <strong>${escapeHtml(k.author)}</strong>
-            ${k.founder ? `<span class="badge-founder">${tr.founder}</span>` : ""}
-            ${k.is_sponsored ? `<span class="badge-spon">${tr.spon}</span>` : ""}
-          </div>
-          <p>${escapeHtml(k.text)}</p>
-          <div class="row">
-            <button class="danger" onclick="reportKlip(${k.id})">${tr.report} (${k.reports})</button>
+    <!-- ONGLET 4 : PROFIL -->
+    <section id="tab-profile" class="hidden h-full overflow-y-auto no-scrollbar pb-24 space-y-3">
+      <div class="bg-surface rounded-2xl p-4 border border-violetKlip/25 space-y-3">
+        <div class="flex items-center gap-3">
+          <div id="profileAvatar" class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-extrabold text-white shrink-0" style="background:var(--grad)">K</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 id="profileDisplayName" class="text-base font-extrabold truncate">Klip Founder</h2>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violetKlip/25 text-violet-200 border border-violetKlip/40">✓ Créateur vérifié</span>
+            </div>
+            <div id="profileDisplayHandle" class="text-xs font-semibold text-violet-300">@klip_026</div>
+            <p id="profileDisplayBio" class="text-xs text-slate-400 mt-0.5 line-clamp-2"></p>
           </div>
         </div>
-      `).join("");
-    }
 
-    function addKlip() {
-      const tr = t();
-      const text = document.getElementById("klipText").value.trim();
-      if (!text) return alert(tr.needText);
-      const author = document.getElementById("creatorName").value.trim() || "Créateur Kin";
-      STORE.klips.unshift({
-        id: Date.now(),
-        author,
-        founder: document.getElementById("isFounder").checked,
-        is_sponsored: document.getElementById("isSponsored").checked,
-        text,
-        reports: 0
-      });
-      document.getElementById("klipText").value = "";
-      save();
-      renderFeed();
-      showTab("feed");
-    }
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-surface2 rounded-xl p-2 border border-white/5">
+            <div id="statPosts" class="text-sm font-extrabold">0</div>
+            <div id="lblStatClips" class="text-[11px] text-slate-400">Clips</div>
+          </div>
+          <div class="bg-surface2 rounded-xl p-2 border border-white/5">
+            <div id="statSaved" class="text-sm font-extrabold">0</div>
+            <div id="lblStatSaved" class="text-[11px] text-slate-400">Enregistrés</div>
+          </div>
+          <div class="bg-surface2 rounded-xl p-2 border border-white/5">
+            <div id="statReposts" class="text-sm font-extrabold">0</div>
+            <div id="lblStatReposts" class="text-[11px] text-slate-400">Reposts</div>
+          </div>
+        </div>
 
-    function reportKlip(id) {
-      const item = STORE.klips.find(k => k.id === id);
-      if (!item) return;
-      item.reports += 1;
-      save();
-      renderFeed();
-      alert(t().reported);
-    }
+        <form id="profileForm" class="space-y-2.5 pt-1">
+          <div>
+            <label id="lblPseudo" for="profileNameInput" class="block text-xs font-semibold text-slate-300 mb-1">Pseudo</label>
+            <input id="profileNameInput" type="text" maxlength="40" required class="w-full rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label id="lblHandle" for="profileHandleInput" class="block text-xs font-semibold text-slate-300 mb-1">Handle</label>
+            <input id="profileHandleInput" type="text" maxlength="25" required class="w-full rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label id="lblBio" for="profileBioInput" class="block text-xs font-semibold text-slate-300 mb-1">Bio</label>
+            <textarea id="profileBioInput" rows="2" maxlength="160" class="w-full rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-sm text-white"></textarea>
+          </div>
+          <button id="btnSaveProfile" type="submit" class="w-full grad-btn py-2.5 rounded-xl text-sm font-bold">Enregistrer le profil</button>
+        </form>
+      </div>
 
-    function renderChat() {
-      document.getElementById("chatList").innerHTML = STORE.msgs.map(m => `
-        <div class="card"><strong>${escapeHtml(m.author)}</strong><div class="muted">${escapeHtml(m.text)}</div></div>
-      `).join("");
-    }
+      <!-- Sous-onglets Enregistrés / Reposts -->
+      <div class="bg-surface rounded-2xl p-3.5 border border-violetKlip/25 space-y-3">
+        <div class="flex gap-2">
+          <button id="subTabSaved" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold bg-violetKlip text-white">Enregistrés</button>
+          <button id="subTabReposts" type="button" class="flex-1 py-2 rounded-xl text-xs font-bold bg-surface2 text-slate-300">Reposts</button>
+        </div>
+        <div id="profileCollection" class="space-y-2"></div>
+      </div>
 
-    function sendMsg() {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-      STORE.msgs.push({ author:"Moi", text });
-      input.value = "";
-      save();
-      renderChat();
-    }
+      <!-- Carte de partage PWA & Cloud -->
+      <div class="bg-surface rounded-2xl p-3.5 border border-violetKlip/25 space-y-2.5">
+        <div class="text-sm font-bold">PWA &amp; Déploiement</div>
+        <div id="shareLinkBox" class="text-xs font-mono bg-surface2 rounded-xl px-3 py-2 text-violet-200 border border-white/10 break-all">
+          https://avalorhelena306-design.github.io/Klip/
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnCopyShare" type="button" class="flex-1 min-w-[96px] grad-btn py-2 rounded-xl text-xs font-bold">Copier le lien</button>
+          <button id="btnOpenSupabase" type="button" class="flex-1 min-w-[96px] bg-surface2 hover:bg-white/10 border border-violetKlip/40 py-2 rounded-xl text-xs font-bold text-violet-200">Supabase</button>
+          <button id="btnResetDemo" type="button" class="flex-1 min-w-[96px] bg-surface2 hover:bg-white/10 border border-white/10 py-2 rounded-xl text-xs font-bold text-slate-200">Réinitialiser</button>
+        </div>
+        <div id="supabaseStatusBanner" class="text-[11px] text-slate-400 bg-surface2/70 rounded-xl px-3 py-2 border border-white/5">
+          Mode local actif (localStorage) — prêt pour migration Supabase.
+        </div>
+      </div>
+    </section>
 
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
+    <!-- Bouton flottant + Klip -->
+    <button id="btnOpenComposer" type="button" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 grad-btn px-5 py-2.5 rounded-full text-sm font-extrabold flex items-center gap-1.5 border border-white/20">
+      <span class="text-lg leading-none">+</span>
+      <span id="btnComposerLabel">Klip</span>
+    </button>
+  </main>
 
-    document.getElementById("lang").addEventListener("change", applyLang);
-    applyLang();
-  </script>
-</body>
-</html>
+  <!-- Navigation basse -->
+  <nav class="sticky bottom-0 z-30 grid grid-cols-4 bg-obsidian/95 backdrop-blur-md border-t border-violetKlip/25 px-2 py-1.5">
+    <button type="button" data-tab="home" class="nav-btn flex flex-col items-center py-1 rounded-xl text-violet-300 font-bold text-[11px]">
+      <span>▶</span>
+      <span data-i18n="navHome">Accueil</span>
+    </button>
+    <button type="button" data-tab="search" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 font-semibold text-[11px]">
+      <span>🔍</span>
+      <span data-i18n="navSearch">Recherche</span>
+    </button>
+    <button type="button" data-tab="messages" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 font-semibold text-[11px]">
+      <span>✉</span>
+      <span data-i18n="navMessages">Messages</span>
+    </button>
+    <button type="button" data-tab="profile" class="nav-btn flex flex-col items-center py-1 rounded-xl text-slate-400 font-semibold text-[11px]">
+      <span>👤</span>
+      <span data-i18n="navProfile">Profil</span>
+    </button>
+  </nav>
+
+  <!-- Modale Commentaires -->
+  <div id="commentsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-lg bg-surface rounded-t-3xl border-t border-violetKlip/30 p-4 space-y-3 max-h-[75dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 id="commentsTitle" class="text-sm font-extrabold">Commentaires</h3>
+        <button id="btnCloseComments" type="button" class="px-3 py-1 rounded-xl bg-surface2 text-xs font-bold">✕</button>
+      </div>
+      <div id="commentsList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      <form id="commentsForm" class="flex gap-2">
+        <input id="commentInput" type="text" required placeholder="Ajouter un commentaire..." class="flex-1 rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-sm text-white" />
+        <button type="submit" class="grad-btn px-4 py-2 rounded-xl text-sm font-bold">OK</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Compositeur + Klip -->
+  <div id="composerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-surface rounded-t-3xl sm:rounded-3xl border border-violetKlip/35 p-4 space-y-3 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="composerTitle" class="text-base font-extrabold">Nouveau Klip</h3>
+        <button id="btnCloseComposer" type="button" class="px-3 py-1 rounded-xl bg-surface2 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btnStartCam" type="button" class="bg-surface2 hover:bg-white/10 border border-white/10 py-2 rounded-xl text-xs font-bold">📷 Caméra</button>
+        <button id="btnRecordRec" type="button" class="bg-surface2 hover:bg-white/10 border border-white/10 py-2 rounded-xl text-xs font-bold text-pink-300">⏺ Enregistrer</button>
+        <label class="bg-surface2 hover:bg-white/10 border border-white/10 py-2 rounded-xl text-xs font-bold text-center cursor-pointer">
+          📁 Galerie
+          <input id="galleryInput" type="file" accept="video/*,image/*" class="hidden" />
+        </label>
+      </div>
+
+      <div id="mediaWarning" class="hidden text-xs font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/30 rounded-xl px-3 py-2"></div>
+
+      <div id="composerPreviewBox" class="relative rounded-2xl overflow-hidden bg-black border border-white/10 aspect-[16/10] flex items-center justify-center">
+        <video id="camVideo" class="w-full h-full object-cover hidden" autoplay playsinline muted></video>
+        <video id="previewVideo" class="w-full h-full object-cover hidden" controls playsinline></video>
+        <img id="previewImg" class="w-full h-full object-cover hidden" alt="Aperçu" />
+        <span id="previewPlaceholder" class="text-xs text-slate-400 px-4 text-center">Mode Canvas animé par défaut — ou ouvre la caméra / importe un clip.</span>
+      </div>
+
+      <form id="composerForm" class="space-y-2.5">
+        <input id="postTitle" type="text" required maxlength="80" placeholder="Titre du clip..." class="w-full rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-sm text-white" />
+        <textarea id="postDesc" rows="2" required maxlength="220" placeholder="Description &amp; #tags..." class="w-full rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-sm text-white"></textarea>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="postBadge" class="rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-xs font-semibold text-white">
+            <option value="FOUNDER">FOUNDER</option>
+            <option value="PROMO">PROMO</option>
+            <option value="STUDIO">STUDIO</option>
+            <option value="BEREAL">BEREAL</option>
+          </select>
+          <select id="postFilter" class="rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-xs font-semibold text-white">
+            <option value="filter-none">Filtre : Normal</option>
+            <option value="filter-violet">Violet Klip</option>
+            <option value="filter-neon">Neon</option>
+            <option value="filter-warm">Warm</option>
+            <option value="filter-noir">Noir</option>
+          </select>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 bg-surface2 rounded-xl px-3 py-2 border border-white/10">
+          <input id="postRepostDirect" type="checkbox" class="accent-violet-500 w-4 h-4" />
+          <span id="lblRepostDirect">Republier directement dans mes Reposts</span>
+        </label>
+
+        <button id="btnPublishPost" type="submit" class="w-full grad-btn py-2.5 rounded-xl text-sm font-extrabold">Publier le Klip</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale optionnelle Configuration Supabase -->
+  <div id="supabaseModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface rounded-3xl border border-violetKlip/35 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="supabaseModalTitle" class="text-base font-extrabold">Configuration Supabase (Optionnel)</h3>
+        <button id="btnCloseSupabase" type="button" class="px-3 py-1 rounded-xl bg-surface2 text-xs font-bold">✕</button>
+      </div>
+      <p id="supabaseModalDesc" class="text-xs text-slate-400 leading-relaxed">
+        Enregistre tes clés projet pour préparer la migration cloud (authentification, clips, messages et stockage vidéo). Le mode local reste actif.
+      </p>
+      <form id="supabaseForm" class="space-y-2.5">
+        <div>
+          <label for="sbUrlInput" class="block text-xs font-semibold text-slate-300 mb-1">Project URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-xl bg-surface2 border border-white/10 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label for="sbKeyInput" class="block text-xs font-semibold text-slate-300 mb-1">Anon Key</label>
+          
+  
+    
